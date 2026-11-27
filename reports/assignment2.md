@@ -4,6 +4,8 @@
 
 **Acknowledgement:** This project builds on the course-provided [IAEML assignment repository](https://github.com/InnoRL/IAEML-assignment). No classmate code was used.
 
+[Watch the demonstrations](https://andrchest.github.io/RL-car/) · [Environment report](assignment1.md) · [Documentation guide](../docs/README.md)
+
 ## Objective and setup
 
 The task is to reach the destination while avoiding obstacles. The vehicle environment, including its 43-component observation and two-dimensional acceleration/steering action, is described in `docs/ARCHITECTURE.md` and `reports/assignment1.md`. We used JAX, Equinox and Optax to train PPO policies in the simulated `RobotaxiEnv`, across five procedurally generated difficulty levels. Code includes both feed-forward and recurrent variants; the submitted checkpoint uses a recurrent policy.
@@ -11,6 +13,8 @@ The task is to reach the destination while avoiding obstacles. The vehicle envir
 ## Algorithm and model
 
 Proximal Policy Optimization (PPO) alternates between collecting trajectories using the current policy and updating the actor and critic using those trajectories. The actor chooses actions; the critic estimates the expected return to help calculate the advantage. PPO's clipped objective discourages overly large policy changes on the collected data; clipping is not a hard guarantee of small changes. Episode boundaries are respected during advantage calculation.
+
+The actor objective maximizes `mean(min(ratio * A, clip(ratio, 1-epsilon, 1+epsilon) * A))`, where `ratio` compares new and rollout-policy action probabilities and `A` is the estimated advantage. Generalized Advantage Estimation combines temporal-difference residuals to balance bias and variance. A value loss trains the critic, while entropy regularization encourages exploration. Multiple minibatch passes reuse a rollout before collecting new on-policy data; this is why minibatch size changes both compute and the number of parameter updates.
 
 The selected model has separate actor and critic networks, each with two encoder layers, an LSTM and a post-LSTM hidden layer (`separate-deep-encoder-heads`, width 256). LSTM memory persists within an episode and resets at episode boundaries. The training and inference implementations are in `src/algorithms/recurrent_ppo.py`, `recurrent_variants.py`, `recurrent_training.py` and `recurrent_inference.py`.
 
@@ -23,6 +27,17 @@ The mixed-level curriculum runs 512 independent environment slots, unlocking lev
 ## Computational optimization
 
 Training uses JAX vectorization and GPU compilation for parallel simulation and PPO, fixed-shape map arrays, streaming map generation on CPU, and prefetched fresh validation. Batched recurrent evaluation avoids an XLA lowering that had made large validation batches expensive to compile. A warm 2560-episode validation benchmark took about 17 seconds on the experimental machine; compilation, prefetch, logging and hardware affect total time. In an earlier separate shared-LSTM benchmark, increasing minibatch sequences from 16 to 128 reduced median PPO time per block from 3.014 to 0.611 seconds, but also reduced optimizer updates, so this is not an isolated hardware-only change and does not establish that larger batch always learns better. Details of the minibatch comparison are in `reports/lstm-minibatch-overnight-20261114.md`; the selected checkpoint and evaluation are documented in `reports/submission-model-protocol-20261125.md`.
+
+## What the experiments established
+
+| Question | Observation | Limit |
+| --- | --- | --- |
+| Does a larger recurrent minibatch reduce optimizer time? | In the shared-LSTM study, 16 → 128 sequences reduced median PPO-block time from 3.014 to 0.611 s | It also reduced update count and could learn more slowly per collected step |
+| Does a smaller learning rate always reach clean-driving quality sooner? | Later matched pilots favored 0.00005 over 0.0001 for seed 43, but the time-to-threshold ordering reversed for seed 44 | No universal best learning rate was established |
+| Is LSTM better than MLP? | Both produced goal-reaching examples; LSTM variants were explored further | Budgets and training conditions were not controlled well enough to claim superiority |
+| Is two-stage learning necessary? | Warm-started clean-driving runs achieved strong results | A one-stage impossibility claim was not tested |
+
+The [minibatch study](lstm-minibatch-overnight-20261114.md) records the controlled historical configuration and measurements. The submission includes the selected-model evaluation rather than the full private MLflow database or every experimental checkpoint.
 
 ## Selected checkpoint and evaluation
 
@@ -51,7 +66,7 @@ JAX_PLATFORMS=cpu python scripts/ppo_replay_precompute.py \
 python scripts/render_replay_video.py /tmp/robotaxi-snapshots.json /tmp/robotaxi-demo.mp4
 ```
 
-The output paths must not already exist. `ffmpeg` and pygame are needed for MP4 rendering. Examples are catalogued in `../demos/README.md`, including before/after fine-tuning on the same map, MLP and LSTM on the same map, and clean/contact episodes of the selected model. These are selected individual episodes, not a statistical evaluation; the architecture training conditions are not matched. Numerical trajectories can differ between computing platforms and evaluation batching.
+The output paths must not already exist. `ffmpeg` and pygame are needed for MP4 rendering. Examples are catalogued in the [demonstration notes](../demos/README.md), including before/after fine-tuning on the same map, MLP and LSTM on the same map, and clean/contact episodes of the selected model. These are selected individual episodes, not a statistical evaluation; the architecture training conditions are not matched. Numerical trajectories can differ between computing platforms and evaluation batching.
 
 ## Author's reflection
 

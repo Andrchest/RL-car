@@ -1,9 +1,37 @@
-# Submission model: selection and evaluation protocol
+# Selected model: selection and held-out evaluation
 
-Before evaluation select `submission/robotaxi-recurrent.eqx` (original experimental name: `validation-173394520.eqx`), SHA-256 `d30b490de0ca7c7f87ad37a98de5ff6a35855274e0b83a35479e5339675bbf54`. Rule: use the last completed run in the series which met the pre-existing two-check clean-goal criterion (seed44 LR0.00005), not the best score on the following evaluation. This is a pragmatic candidate, not evidence of superiority over other architectures. Its source checkpoint and stage2 selection were themselves based on prior experimental work; validation was repeatedly inspected.
+[RL report](assignment2.md) · [Documentation guide](../docs/README.md)
 
-Evaluate once on seed605000–605511 for each of five levels, using `scripts/ppo_fresh_checkpoint_compare.py` and its batched evaluator; output `reports/submission-model-evaluation-20261125/`. Night journal has no explicit use of seed605000 block; different seeds do not guarantee different geometry. Compare clean goal, ordinary goal, contact and duration; do not tune checkpoint against this set. If result is unsatisfactory, report it and treat the set as used; a subsequent model selection needs another untouched test set. 512 episodes/level do not guarantee 95% true success, and checkpoint selection and exploration create selection bias. This set was not used during the candidate's training: training stream starts 14000000 and initial training pool is 0–255; fresh validation starts 850000.
+## Selection before testing
 
-## Result
+The candidate was fixed before the evaluation below: the last completed run in the series that met the existing two-consecutive-check clean-goal criterion, seed 44 at learning rate 0.00005. The original checkpoint filename was `validation-173394520.eqx`. This was a pragmatic choice after earlier experiments, not evidence that this architecture or seed is best.
 
-Guarded evaluation completed successfully: clean goal L0–L4 100 / 100 / 99.61 / 98.44 / 95.51%; ordinary goal 100 / 100 / 100 / 100 / 99.41%. On L4 clean 489/512; ordinary goal 509/512, contact in 20/512 episodes. Mean time to goal among successful L4 episodes 7.43 s. Contacts are episode fractions, not counts of distinct collisions. The manifest SHA-256 is `b01715c0807536b7e88d62facc4d99ff32a2c344aee27bd221ae197f02b8667c`; per-episode results and full metrics are in `reports/submission-model-evaluation-20261125/`. At n=512, 95.51% is a point estimate; a Wilson 95% interval is approximately 93.35–96.99%, including below 95%. Seed separation does not prove unique map geometry. This held-out result has now been observed and must not be reused for model selection.
+| Item | Value |
+| --- | --- |
+| Bundled checkpoint | `submission/robotaxi-recurrent.eqx` (repository root) |
+| SHA-256 | `d30b490de0ca7c7f87ad37a98de5ff6a35855274e0b83a35479e5339675bbf54` |
+| Training seeds | Initial maps 0–255; streaming start 14000000 |
+| Training-time fresh validation | Start 850000 |
+| Later held-out evaluation | Seeds 605000–605511 on each of five levels |
+| Evaluation size | 512 episodes per level, 2560 total |
+| Evaluator | `scripts/ppo_fresh_checkpoint_compare.py`, batched GPU evaluation |
+
+The research journal had no explicit prior use of this test block. Distinct seeds do not guarantee unique geometry. This test was not used to select the submitted model and must not now be reused to choose another model. A subsequent selection requires new held-out data.
+
+## Results
+
+| Level | Goal rate | Clean goal rate |
+| --- | ---: | ---: |
+| L0 | 100% | 100% |
+| L1 | 100% | 100% |
+| L2 | 100% | 99.61% |
+| L3 | 100% | 98.44% |
+| L4 | 99.41% | 95.51% |
+
+On L4, 509/512 reached the goal, 489/512 reached it without contact, and 20/512 had contact. Mean time to goal among successful L4 episodes was 7.43 seconds. These are contact-positive episodes, not independent crash counts. For L4 clean success, the approximate 95% Wilson interval is **93.35–96.99%**. It includes values below 95%; the result is not a universal success or safety guarantee.
+
+## Evidence and reproduction boundaries
+
+[Evaluation artifacts](submission-model-evaluation-20261125/) include `candidate.json` (aggregate metrics), `candidate.jsonl` (per-episode outcomes) and `manifest.json` (map identities). Manifest SHA-256: `b01715c0807536b7e88d62facc4d99ff32a2c344aee27bd221ae197f02b8667c`.
+
+The comparison script explicitly requests a GPU; it is not a CPU reproduction command. The [root README](../readme.md) instead provides CPU inference and replay using the bundled checkpoint. CPU replay and batched GPU evaluation can diverge numerically, so an individual contact count may differ. Checkpoint weights and normalizer are included, but exact training-resumption state and all research checkpoints are not.

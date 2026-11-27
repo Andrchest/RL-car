@@ -1,5 +1,9 @@
 # Shared LSTM PPO minibatch comparison — 2026-11-14
 
+[RL report](assignment2.md) · [Documentation guide](../docs/README.md)
+
+This is historical evidence for the minibatch experiment, not the selected model's evaluation. Run IDs identify original MLflow records; that database and temporary profiling logs are not bundled.
+
 ## Protocol
 
 Five independent runs, each 200M physical steps, seed 42, baseline shared actor-critic LSTM 256, 512 environments, rollout 256, recurrent chunks 64, four epochs, burn-in zero, reward and the original training-success curriculum. Only minibatch sequence count and, for the final additional hypothesis, learning rate differ. Historical baseline `08d00d2f61ee4fd3bfdb056873490419` suffered system instability, so a fresh batch-16 control was run. Equal seeds do not imply identical streamed training maps. Validation uses the same 100 fixed maps per level and is not independent test evidence. No clean-goal metric is available; no-contact counts include failed trips.
@@ -43,4 +47,4 @@ The 128/0.0006 run first achieved >=95% on every level at 140M (~12.9 min since 
 2. **Reduce PPO epochs from four to two:** almost certainly reduces optimizer work per rollout, but it could reduce sample efficiency and the recurrent trainer hardcodes four epochs. Skipped: no strong evidence it improves time-to-quality, and changing the trainer during this overnight batch would confound the controlled comparison. Measure separately with logged configuration and tests before a full run.
 3. **Increase recurrent sequence length to 128:** might reduce number of chunks and gradient steps while increasing temporal horizon, but increases per-batch memory and changes recurrent gradient behavior; total speed and quality are unknown. Skipped pending controlled profiling.
 
-No architecture was removed and no submitted artifact or environment reward was changed. Results are from fixed validation only. Record clean-goal jointly, validate independent maps/seeds and investigate recurrent hidden-state staleness before selecting a final policy. Checkpoint inference files are not exact resumable training states.
+No architecture was removed and no submitted artifact or environment reward was changed. Results are from fixed validation only. The later selected-policy experiment records clean-goal outcomes jointly and uses a separate held-out block; see the [selection protocol](submission-model-protocol-20261125.md). Recurrent hidden-state staleness remains an approximation. Checkpoint inference files are not exact resumable training states.

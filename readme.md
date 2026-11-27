@@ -8,6 +8,8 @@ The site shows the first and second training stages on the same map, examples of
 
 ## Where to read
 
+Start with the two reports below. The [documentation guide](docs/README.md) maps the technical references and explains terminology; reading code is optional.
+
 | What | Where |
 | --- | --- |
 | Assignment 1: environment, physics, rewards and reflection | [Environment report](reports/assignment1.md) |

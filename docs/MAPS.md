@@ -1,5 +1,7 @@
 # Maps: format, generator and validation
 
+[Documentation guide](README.md) · [Environment report](../reports/assignment1.md)
+
 Every map in this project is a **self-describing JSON document** (schema version
 `1`). The same file is consumed by the JAX environment, by the validation tools,
 by the map generator and by the browser simulator, so there is exactly one
@@ -123,7 +125,7 @@ Algorithm, per attempt:
 2. sample a start pose inside the arena, then a goal at the configured distance
    and (for level 1) at an angle to the start heading;
 3. place obstacles — levels 2–3 bias placement onto the start → goal corridor so
-   the direct route really is blocked; minimum gaps grow stricter with level;
+   the direct route really is blocked; gap and reachability constraints depend on the level;
 4. validate the candidate on the final grid (resolution `0.35`); level 4
    additionally blocks the midpoint of the best route and demands that an
    alternative route still exists;
@@ -137,8 +139,7 @@ Algorithm, per attempt:
 | 3 | detour | 3–8 | straight ahead | direct route blocked, `detour ≥ 1.25` |
 | 4 | complex | 8–20 | straight ahead | blocked, `detour ≥ 1.15`, alternative route exists, free space ≥ 25 % |
 
-Measured generation cost and reliability (100 seeds per level, CPU, this
-machine):
+Historical generation cost and reliability (100 seeds per level, CPU, original environment-stage machine; not remeasured for the final submission):
 
 | level | median | p95 | valid | failures |
 | --- | --- | --- | --- | --- |

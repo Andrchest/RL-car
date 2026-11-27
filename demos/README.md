@@ -1,33 +1,45 @@
-# Robotaxi demonstrations
+# Demonstrations
 
-These are selected examples, not aggregate evaluations. Contact counts are contact-positive physical steps, not numbers of independent collisions. All videos are rendered from action-replay snapshots by `scripts/render_replay_video.py`; the renderer uses 20 frames per second for snapshots collected at approximately three simulation steps per frame. Numerical execution can differ between CPU and batched GPU evaluation.
+## [▶ Open the video gallery](https://andrchest.github.io/RL-car/)
 
-## Before and after clean-driving fine-tuning
+The gallery uses the project's actual Canvas renderer. **Enable LiDAR** adds sensor rays and the goal-direction arrow. These are selected episodes: they explain behavior, not average performance. Contact counts below mean contact-positive external physics steps, not separate crashes.
 
-Same map and initial state: level 3, seed 600001. Both use `separate-deep-encoder-heads` LSTM policies. The second policy is fine-tuned from the first policy's checkpoint but also differs in training seed and experience.
+## What to watch
 
-- `comparison-stage1-level3.mp4` / `.json`: first-stage seed42 checkpoint `checkpoints/combined-mixed-200m-seed42-20261114/validation-140137315.eqx`; reached goal in 346 physical steps, 21 contact-positive steps.
-- `comparison-stage2-level3.mp4` / `.json`: clean-stage seed43 checkpoint `checkpoints/overnight-stage2-softmax03-fresh-seed43-lr0003-20261115/validation-180190784.eqx`; reached goal in 467 steps, no contact.
+| Example | Level / seed | Goal | External steps | Contact steps | Purpose |
+| --- | --- | --- | ---: | ---: | --- |
+| Initial arrival-stage LSTM | L3 / 600001 | Yes | 346 | 21 | Arrives but touches obstacles |
+| Fine-tuned LSTM | L3 / 600001 | Yes | 467 | 0 | Same map, clean arrival |
+| MLP | L3 / 600001 | Yes | 302 | 1 | Alternative policy architecture |
+| Selected model, clean case | L4 / 605000 | Yes | 626 | 0 | Successful difficult-map example |
+| Selected model, contact case | L4 / 605320 | Yes | 393 | 13 | Arrival is not always clean |
 
-## Different architectures
+The fine-tuned policy originates from the initial policy's checkpoint but differs in seed and further training experience. MLP/LSTM conditions are not matched. Neither comparison isolates causation or demonstrates architectural superiority. Final-model video seeds were selected after inspecting outcomes; the [held-out aggregate evaluation](../reports/submission-model-protocol-20261125.md), not these videos, measures performance.
 
-- `comparison-mlp-level3.mp4` / `.json`: MLP streaming checkpoint `stream256-seed42/stream-policy.eqx`, level 3 seed 600001; reached goal in 302 steps, one contact-positive step. The MLP checkpoint is outside the current repository and is not required to play this recorded video.
-- Compare with `comparison-stage1-level3.mp4` on the same map. This is an illustrative example; training conditions and checkpoints are not matched, and it is not evidence of general MLP/LSTM superiority.
+## Files and checkpoint provenance
 
-## Selected model: clean and contact examples
+| Recording stem | Source |
+| --- | --- |
+| `comparison-stage1-level3` | Research checkpoint `combined-mixed-200m-seed42-20261114/validation-140137315.eqx` |
+| `comparison-stage2-level3` | `overnight-stage2-softmax03-fresh-seed43-lr0003-20261115/validation-180190784.eqx` |
+| `comparison-mlp-level3` | External research run `stream256-seed42/stream-policy.eqx` |
+| `final-clean-level4`, `final-contact-605320` | Bundled `submission/robotaxi-recurrent.eqx` |
 
-Both use `submission/robotaxi-recurrent.eqx` on level 4. Different maps are intentionally used to illustrate different outcomes.
+Action recordings are `.json`. Gallery videos use the `site-` prefix and optional `-sensors` suffix before `.mp4`. Research checkpoints in the first three rows are not bundled, but their recorded actions/videos remain available. Older simple-render videos and the replaced contact case are retained for provenance, not shown as the preferred gallery examples.
 
-- `final-clean-level4.mp4` / `.json`: seed 605000, goal in 626 steps, no contact.
-- `site-final-contact-605320.mp4` / `final-contact-605320.json`: seed 605320, goal in 393 steps, 13 contact-positive steps; goal is reached, but it is not a clean goal. The `-sensors.mp4` variant shows LiDAR and direction to goal. The previous seed 605093 example is retained separately. These seeds were selected after inspecting evaluation results, so do not use the video examples as independent testing.
+## Replay and render
 
-The existing `submission-recurrent-level3.mp4` illustrates the selected model on level 3 seed 605000. Full candidate evaluation and uncertainty are recorded separately in `reports/submission-model-protocol-20261125.md`.
-
-## Replaying
+Run from the repository root, using unused output paths:
 
 ```bash
 JAX_PLATFORMS=cpu python scripts/ppo_replay_precompute.py demos/comparison-stage1-level3.json /tmp/stage1-snapshots.json
 python scripts/render_replay_video.py /tmp/stage1-snapshots.json /tmp/stage1.mp4
 ```
 
-The second command requires pygame and `ffmpeg` and refuses to overwrite an existing output. Video playback and visual presentation require student review before submission.
+The simple renderer needs pygame and `ffmpeg`. For the website's Canvas appearance, install Selenium and provide Firefox/geckodriver, then use:
+
+```bash
+python scripts/render_site_replay.py /tmp/stage1-snapshots.json /tmp/stage1-site.mp4 --sensors
+```
+
+Omit `--sensors` to hide overlays. The script defaults to snap browser/driver paths used on the preparation machine; `FIREFOX_BINARY` overrides Firefox. Numerical replay can differ from batched GPU evaluation. To generate new actions from the bundled policy, follow the [root README](../readme.md#run-the-trained-model-without-mlflow).

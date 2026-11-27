@@ -4,17 +4,13 @@
 
 **Acknowledgement:** This project builds on the course-provided [IAEML assignment repository](https://github.com/InnoRL/IAEML-assignment). No classmate code was used.
 
-**Version note (25 November 2026):** This report was initially written for the environment-only milestone. Historical measurements below were not re-run after subsequent RL and reward changes; they must not be treated as current benchmark results. The project now includes PPO and LSTM policies; see `reports/assignment2.md` for their protocol and evaluation. Reflection and signatures must be completed by the student.
+**Version note (25 November 2026):** This report was initially written for the environment-only milestone. Historical measurements below were not re-run after subsequent RL and reward changes; they must not be treated as current benchmark results. The project now includes PPO and LSTM policies; see `reports/assignment2.md` for their protocol and evaluation. The signed reflection below was supplied and approved by the author.
 
-> **Status of this document.** Everything in the *Measurements* and
-> *Verification* sections was produced by running the code in this repository and
-> is reproducible with the commands quoted next to it. Sections marked
-> `TODO(student)` are intentionally left for the author's own reflection,
-> screenshots and video.
+[Watch the demonstrations](https://andrchest.github.io/RL-car/) · [Assignment 2](assignment2.md) · [Documentation guide](../docs/README.md)
 
 ## 1. What was delivered
 
-Stage 1 of the assignment asks for a vehicle model, an observation space, a
+Assignment 1 asks for a vehicle model, an observation space, a
 reward and a way to drive the simulator. This repository now contains:
 
 | requirement | where | state |
@@ -43,8 +39,8 @@ so the new work can be compared against the reference implementation.
 **The map belongs to the state, the parameters stay static.** `RobotaxiParams` is
 a frozen dataclass used as a `jax.jit` static argument; `RobotaxiState` is a
 pytree that holds the vehicle, the map arrays and the counters. This removes the
-reference implementation's "new map ⇒ full recompile" limitation: switching maps
-mid-episode is free, and `jax.vmap` over a batch of *different* maps works.
+reference implementation's "new map ⇒ full recompile" limitation: switching map arrays
+does not require recompiling the step, and `jax.vmap` over a batch of *different* maps works.
 A test asserts the step-function cache size does not grow when the map changes.
 
 **Fixed-capacity map arrays.** JAX requires static shapes, so `MapArrays` keeps
@@ -108,8 +104,7 @@ wheel time constant is two orders of magnitude shorter than the body one.
 
 ## 4. Measurements
 
-All numbers below were produced on this machine (CPU-only JAX, Python 3.12,
-Ubuntu), and are reproducible with the quoted commands.
+The tables below are historical measurements from CPU JAX, Python 3.12 on Ubuntu. Commands identify the measurement procedure; later physics/reward changes and different hardware can change the values.
 
 ### 4.1 Simulation cost
 
@@ -138,7 +133,7 @@ Ubuntu), and are reproducible with the quoted commands.
 `python scripts/benchmark.py --seeds 30` — pure-pursuit tracker on the A* route
 (planner clearance 1.2 m, cruise 4 m/s, Stage 1 reward):
 
-| level | maps | no route | goal rate | mean steps (solved) | mean collisions |
+| level | maps with route | no route | goal rate on routed maps | mean steps (solved) | mean contact steps |
 | --- | --- | --- | --- | --- | --- |
 | 0 | 30 | 0 | 100 % | 242 | 0.00 |
 | 1 | 30 | 0 | 100 % | 270 | 0.00 |
@@ -156,7 +151,7 @@ was not changed. Level 4 now reports more "no route" cases because the
 reachability hint inflates obstacles by the circumscribed box disc (1.0966 m
 instead of 1.0 m).
 
-The baseline is still a *measurement tool*, not a solution.
+The displayed goal rate excludes maps with no planned route: it is not the success rate over all 30 sampled maps. For example, the L4 result corresponds to 12/30 sampled maps solved. This scripted planner sees the map; the RL policy does not, so this is a measurement tool rather than a matched policy comparison.
 
 ### 4.4 Box contact and reverse measurements
 
@@ -199,7 +194,7 @@ Headless Firefox + Selenium (`PYTHONPATH=src python -m uvicorn web.app:app
   position stays background (`reports/screenshots/browser_lidar_origin.png`);
 * zero JavaScript errors.
 
-A reproducible demonstration of the current environment and trained policy is available at `../demos/submission-recurrent-level3.mp4`. This is a single replay, not a statistical evaluation. Instructions for generating it from the checkpoint on CPU are in `assignment2.md` and the root README. Existing browser screenshots are historical; the student should review the video before submission.
+A reproducible demonstration of the current environment and trained policy is available at `../demos/submission-recurrent-level3.mp4`. This is a single replay, not a statistical evaluation. Instructions for generating it from the checkpoint on CPU are in `assignment2.md` and the root README. The selected gallery videos were reviewed before publication. Historical browser screenshots named above are not all bundled in the submission.
 
 ## 5. Verification: what is tested and what is not
 
@@ -238,12 +233,10 @@ After the historical measurements the reward and RL training code changed; see `
 5. The browser client is a thin renderer — no interpolation, so a slow server
    shows up as choppy frames.
 6. Sessions live in process memory; a server restart discards them.
-7. Map generation for level 4 is the slowest step of the whole toolchain because
+7. Level-4 map generation can be expensive because
    it retries until an alternative route exists for the *circumscribed* box disc,
    which is a conservative over-approximation of the car.
-8. The tyre model never saturates in normal driving (peak force utilisation
-   measured at ~0.65 `mu Fz`), so the friction circle only matters in severe
-   manoeuvres.
+8. The tyre model and force limits are simplified; selected historical driving measurements do not characterize every maneuver or friction setting.
 
 ## 7. How to reproduce everything in this report
 

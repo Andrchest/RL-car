@@ -1,4 +1,6 @@
-# Instructions
+# Original course outline
+
+This is abbreviated course-provided material retained for provenance, not the final grading specification. For the delivered work, read the [Assignment 1](../reports/assignment1.md) and [Assignment 2](../reports/assignment2.md) reports. The internal arrival/clean-driving training stages are separate from this outline.
 
 Three stages are expected:
 

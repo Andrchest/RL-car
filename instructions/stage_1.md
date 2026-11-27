@@ -1,4 +1,6 @@
-# Stage 1
+# Original environment-stage brief
+
+Course-provided requirements below are retained for provenance. See the [environment report](../reports/assignment1.md) for the implementation and results; this brief is not the full later Assignment 1/2 specification.
 
 In this stage your task will be to design and implement
 

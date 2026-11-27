@@ -1,5 +1,7 @@
 # Physics model
 
+[Documentation guide](README.md) · [Environment report](../reports/assignment1.md)
+
 The vehicle is a rigid body with four independently spinning wheels, rear-wheel
 drive, Ackermann front steering and slip-based tyre forces. The model is
 deliberately small: it captures acceleration, braking, cornering, load-free tyre
@@ -273,9 +275,9 @@ and `tests/test_reverse.py`:
 | property | result |
 | --- | --- |
 | standing still, zero action, 10 s | drift < 1e-3 m, no NaN |
-| full throttle from rest | reaches `max_speed` (15 m/s) in 5.87 s, straight line |
-| coasting from 15 m/s | 12.07 m/s after 10 s (rolling + drag, no engine braking) |
-| braking from 15 m/s | stops in 2.53 s when the command is released, no creep |
+| full throttle from rest | accelerates within the configured speed envelope |
+| coasting from forward speed | rolling resistance and drag slow the car |
+| braking from forward speed | decelerates through the brake/reverse transition without an instantaneous sign flip |
 | reversing from rest | `v_long < 0` immediately, all four `wheel_omega < 0` |
 | reverse steering | yaw response inverted (as in a real car) |
 | reverse speed limit | saturates at `-max_reverse_speed = -5 m/s` |
@@ -296,10 +298,8 @@ and `tests/test_reverse.py`:
   torque as first gear, only the speed limit differs.
 * The collision body is a box; the wheels are not separate collision shapes.
 * No aerodynamic yaw moment, no rolling resistance anisotropy.
-* The tyre model is never driven into saturation in normal driving: with
-  `mu = 0.9` the measured force utilisation peaks at ~0.65 `mu Fz`, so the
-  friction circle limits emergency contacts, not ordinary cornering.
+* Saturation depends on maneuver and friction settings; historical force-utilization measurements do not establish the behavior of every driving condition.
 * The map validator inflates obstacles with the *circumscribed* disc of the box
   (1.0966 m), which is conservative: it can reject a map the box could pass.
 
-These are all listed as calibration work for Stage 2/3, not hidden assumptions.
+These are model limitations, not effects that training removes.
