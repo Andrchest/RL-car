@@ -1,24 +1,32 @@
-# RL-car: Robotaxi and Reinforcement Learning
+# RL-car: teaching a robotaxi to drive
 
-A JAX-based 2D vehicle simulator and PPO agent built for the IAEML coursework. The project starts with a four-wheel vehicle model and generated obstacle maps, then trains an agent to reach a destination and fine-tunes it to reduce contacts. This is a simulation experiment, not a safety-certified driving system.
+A coursework project for IAEML by **Andrei Polevoi**. It combines a JAX-based vehicle simulator with a reinforcement-learning agent: first the agent learns to reach a destination, then it is fine-tuned to reduce contact with obstacles.
 
-**Author:** Andrei Polevoi
+## [▶ Watch the demonstrations](https://andrchest.github.io/RL-car/)
 
-**Course foundation:** [IAEML assignment repository](https://github.com/InnoRL/IAEML-assignment). No classmate code was used. The project was developed with AI-agent assistance; the author's reflections describe that process.
+The site shows the first and second training stages on the same map, examples of MLP and LSTM policies, and both clean and contact episodes of the final model. Use **Enable LiDAR** to show the agent's sensor rays and the direction to the goal. These are selected examples, not a statistical comparison.
 
-## Start here
+## Where to read
 
-- [Assignment 1 report — environment and dynamics](reports/assignment1.md)
-- [Assignment 2 report — PPO training and results](reports/assignment2.md)
-- [Video demonstrations and explanations](demos/README.md) · [Open the gallery](demos/index.html)
-- [Model selection and held-out evaluation](reports/submission-model-protocol-20261125.md)
-- [Physics](docs/PHYSICS.md) · [Rewards](docs/REWARDS.md) · [Maps](docs/MAPS.md) · [LSTM](docs/LSTM.md)
+| What | Where |
+| --- | --- |
+| Assignment 1: environment, physics, rewards and reflection | [Environment report](reports/assignment1.md) |
+| Assignment 2: PPO, experiments, optimizations and reflection | [RL report](reports/assignment2.md) |
+| Video cases, models and replay details | [Demonstration notes](demos/README.md) |
+| Checkpoint selection and held-out test protocol | [Model evaluation](reports/submission-model-protocol-20261125.md) |
+| Detailed design | [Physics](docs/PHYSICS.md), [maps](docs/MAPS.md), [rewards](docs/REWARDS.md), [LSTM](docs/LSTM.md) |
 
-The videos show individual selected episodes, not a statistical comparison. In the held-out evaluation, the selected model reached the goal without contact on 489/512 level-4 episodes (95.51%); uncertainty and limitations are described in the report.
+## What the project does
 
-## Installation
+**1. Simulates the driving task.** `RobotaxiEnv` extends the course's `BaseEnv`. It models a four-wheel car with steering, tyre forces, friction and collision response. Maps contain static circular obstacles and are generated from seeds across five difficulty levels. The agent observes 32 LiDAR rays, information about the goal and vehicle motion; its two actions control acceleration and steering.
 
-Python 3.10 and 3.12 were tested on Linux. Create a virtual environment and install the requirements:
+**2. Trains a PPO agent.** The repository contains both feed-forward MLP and recurrent LSTM policies. The selected policy uses separate LSTM actor and critic networks. Training first focused on reaching the goal; a subsequent fine-tuning stage increased the penalty for contact. Parallel JAX environments, streamed maps and batched validation helped make experiments practical. See the RL report for configurations, comparisons and limitations.
+
+**3. Evaluates the result.** On an unused set of 512 generated maps per level, the selected checkpoint reached the goal with no contact in 489/512 level-4 episodes (**95.51%**). This is a finite-sample estimate, not a guarantee: the approximate 95% Wilson interval is 93.35–96.99%. A contact-positive step is not necessarily a separate collision, and selected videos are not a substitute for evaluation across many maps.
+
+## Run locally
+
+Python 3.10 and 3.12 were tested on Linux. The following installs dependencies for the environment, tests, web simulator and PPO tooling:
 
 ```bash
 python3 -m venv .venv
@@ -26,20 +34,20 @@ source .venv/bin/activate
 pip install -r requirements.txt -r requirements-dev.txt -r requirements-web.txt -r requirements-ppo.txt -r requirements-mlflow.txt
 ```
 
-JAX's default installation runs on CPU. GPU training requires a compatible JAX/CUDA installation. MP4 generation additionally requires `ffmpeg` installed on the system; optional site-rendered video generation uses Firefox and Selenium.
+JAX's default installation works on CPU. GPU training needs a compatible JAX/CUDA installation. Rendering MP4 files also requires a system `ffmpeg` installation.
 
-## Run the environment
+### Explore the environment
 
 ```bash
 python scripts/run_simulation.py --level 1 --seed 0
 python scripts/run_simulation.py --serve --port 8000
 ```
 
-Open `http://127.0.0.1:8000/` for the browser simulator. Use W/S or the arrow keys for forward/reverse and A/D or the arrows to steer; R resets and Space pauses. The original course example, which uses `BaseEnv` rather than the new vehicle model, is available with `python src/main.py`.
+Open <http://127.0.0.1:8000/> for the browser simulator. Use W/S or arrow keys for forward/reverse and A/D or arrow keys to steer; R resets and Space pauses. `python src/main.py` starts the original course `BaseEnv` example, not the new vehicle model.
 
-## Reproduce a learned-policy episode
+### Run the trained model without MLflow
 
-The provided `submission/robotaxi-recurrent.eqx` contains the selected model and observation normalizer; it does not require an MLflow server. On CPU:
+The included `submission/robotaxi-recurrent.eqx` contains the selected policy and its observation normalizer. The following records an episode, replays it through the environment and renders a video on CPU:
 
 ```bash
 JAX_PLATFORMS=cpu python scripts/recurrent_record_demo.py --checkpoint submission/robotaxi-recurrent.eqx --level 3 --seed 605000 --out /tmp/robotaxi-demo.json
@@ -47,25 +55,23 @@ JAX_PLATFORMS=cpu python scripts/ppo_replay_precompute.py /tmp/robotaxi-demo.jso
 python scripts/render_replay_video.py /tmp/robotaxi-snapshots.json /tmp/robotaxi-demo.mp4
 ```
 
-Use new output paths if these files already exist. The gallery includes site-rendered variants with and without LiDAR. Individual episodes may vary slightly across devices or numerical execution paths. The inference checkpoint does **not** contain the optimizer, environment state or RNG required for exact training resumption.
+Use new output paths if files already exist. Numerical trajectories can vary across devices and execution paths. The checkpoint is for inference: it does **not** contain optimizer, environment or RNG state for exact training resumption.
 
-## Tests
+### Run tests
 
 ```bash
 JAX_PLATFORMS=cpu python -m pytest -q
 ```
 
-The full CPU suite passed in Python 3.10 and 3.12 during preparation. Browser rendering and video playback should also be checked on the target machine; see `docs/TESTING.md`.
+The full CPU suite was verified from a fresh clone with Python 3.10. See [testing notes](docs/TESTING.md) for coverage and browser checks.
 
-## Project structure
+## Code layout
 
-- `src/env/`: environment, vehicle physics, sensors, rewards and map generation.
-- `src/algorithms/`: PPO, recurrent policies, training, evaluation and inference.
-- `src/web/`: browser simulator and Canvas renderer.
-- `scripts/`: training, evaluation, replay and demonstration tools.
-- `submission/`: selected inference checkpoint.
-- `demos/`: replay data, videos and gallery.
-- `reports/`: assignment reports and evaluation evidence.
-- `tests/`: environment, PPO and integration tests.
+- `src/env/` — vehicle dynamics, observations, rewards and map generation.
+- `src/algorithms/` — PPO, LSTM variants, training, inference and evaluation.
+- `src/web/` — browser simulator and Canvas renderer.
+- `scripts/` — training, evaluation and replay tools.
+- `submission/` — the selected inference checkpoint.
+- `demos/` — replay data, videos and gallery; `reports/` — reports and evaluation evidence; `tests/` — automated tests.
 
-The environment uses static circular obstacles and a simplified vehicle model. A contact-positive step is not necessarily a separate collision. The held-out test is a finite sample from the same map generator; success on all possible maps is not established.
+The project builds on the [course-provided IAEML repository](https://github.com/InnoRL/IAEML-assignment); no classmate code was used. It was developed with AI-agent assistance, as described in the author's reflections. The model and environment are simplified and are not intended for real-world driving.
