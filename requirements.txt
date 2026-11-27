@@ -1,0 +1,12 @@
+jax
+chex
+optax
+equinox
+flax        # use flax or equinox
+
+numpy
+pygame
+
+# --- RobotaxiEnv (Assignment 1) ---------------------------------------------
+# The original requirements above are kept untouched. JAX CPU wheel is enough:
+#   pip install "jax[cpu]"

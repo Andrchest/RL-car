@@ -1,0 +1,64 @@
+{
+  "version": 1,
+  "seed": 0,
+  "difficulty": 0,
+  "arena": {
+    "type": "rectangle",
+    "width": 32.0,
+    "height": 24.0
+  },
+  "start": {
+    "x": 9.590780497196313,
+    "y": 10.144493308743803,
+    "heading": 0.0
+  },
+  "goal": {
+    "x": 20.571637575606598,
+    "y": 9.601660587019294,
+    "radius": 1.0
+  },
+  "obstacles": [],
+  "meta": {
+    "preset": "straight",
+    "generator": "env.maps.generator",
+    "generator_version": 1,
+    "config": {
+      "seed": 0,
+      "difficulty": 0,
+      "arena_shape": "rectangle",
+      "width": 32.0,
+      "height": 24.0,
+      "obstacle_count": 0,
+      "min_clearance": 1.0,
+      "start_goal_distance": [
+        10.0,
+        18.0
+      ],
+      "initial_heading": null,
+      "detour_factor": null,
+      "goal_angle_deg": null,
+      "max_attempts": 60
+    },
+    "validation": {
+      "metrics": {
+        "arena_area": 768.0,
+        "arena_bbox": [
+          0.0,
+          0.0,
+          32.0,
+          24.0
+        ],
+        "arena_vertices": 4,
+        "obstacle_count": 0,
+        "straight_distance": 10.99426621199651,
+        "straight_blocked": false,
+        "min_start_clearance": 8.590780497196313,
+        "path_length": 10.994974746830577,
+        "detour_factor": 1.0000644458502645,
+        "free_space_fraction": 0.6506849315068494,
+        "grid_resolution": 0.35
+      },
+      "attempts": 4
+    }
+  }
+}

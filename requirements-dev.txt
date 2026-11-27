@@ -1,0 +1,5 @@
+# Development / test dependencies (Assignment 1)
+pytest>=8.0
+httpx>=0.27
+# optional: only for scripts/browser_smoke.py (real-browser check)
+selenium>=4.20

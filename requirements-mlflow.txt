@@ -1,0 +1,5 @@
+# Experiment tracking (Stage 2). Server runs on this machine: docs/MLFLOW.md.
+# Pin the client to the server version to avoid protocol drift.
+mlflow==3.11.1
+# used by tracking.mlflow_tracker to pickle the model template
+cloudpickle>=3.0

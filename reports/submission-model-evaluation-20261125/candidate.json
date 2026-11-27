@@ -1,0 +1,57 @@
+{
+  "name": "candidate",
+  "checkpoint": "submission/robotaxi-recurrent.eqx",
+  "checkpoint_sha256": "d30b490de0ca7c7f87ad37a98de5ff6a35855274e0b83a35479e5339675bbf54",
+  "checkpoint_physics_steps": 173394520,
+  "seed_start": 605000,
+  "maps_per_level": 512,
+  "manifest_sha256": "b01715c0807536b7e88d62facc4d99ff32a2c344aee27bd221ae197f02b8667c",
+  "elapsed_seconds": 29.955107968999073,
+  "levels": [
+    {
+      "success_rate": 1.0,
+      "clean_goal_rate": 1.0,
+      "episode_duration_seconds_mean": 4.279851923696697,
+      "speed_mps_mean": 2.959615755826235,
+      "contact_steps_mean": 0.0,
+      "contact_episode_fraction": 0.0,
+      "time_to_goal_seconds_mean": 4.279851923696697
+    },
+    {
+      "success_rate": 1.0,
+      "clean_goal_rate": 1.0,
+      "episode_duration_seconds_mean": 4.71380883269012,
+      "speed_mps_mean": 2.9150714231655,
+      "contact_steps_mean": 0.0,
+      "contact_episode_fraction": 0.0,
+      "time_to_goal_seconds_mean": 4.71380883269012
+    },
+    {
+      "success_rate": 1.0,
+      "clean_goal_rate": 0.99609375,
+      "episode_duration_seconds_mean": 5.3527814000844955,
+      "speed_mps_mean": 3.1167518987786025,
+      "contact_steps_mean": 0.091796875,
+      "contact_episode_fraction": 0.00390625,
+      "time_to_goal_seconds_mean": 5.3527814000844955
+    },
+    {
+      "success_rate": 1.0,
+      "clean_goal_rate": 0.984375,
+      "episode_duration_seconds_mean": 6.364022750407457,
+      "speed_mps_mean": 3.0334068431984633,
+      "contact_steps_mean": 0.078125,
+      "contact_episode_fraction": 0.015625,
+      "time_to_goal_seconds_mean": 6.364022750407457
+    },
+    {
+      "success_rate": 0.994140625,
+      "clean_goal_rate": 0.955078125,
+      "episode_duration_seconds_mean": 7.742601078003645,
+      "speed_mps_mean": 3.2456747941425874,
+      "contact_steps_mean": 0.193359375,
+      "contact_episode_fraction": 0.0390625,
+      "time_to_goal_seconds_mean": 7.434605075708776
+    }
+  ]
+}

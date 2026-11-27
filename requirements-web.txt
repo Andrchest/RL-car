@@ -1,0 +1,5 @@
+# Browser simulator backend (Assignment 1)
+fastapi>=0.110
+uvicorn[standard]>=0.27
+pydantic>=2.5
+websockets>=12.0

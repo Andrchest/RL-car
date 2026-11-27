@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "seed": 7,
+  "difficulty": 3,
+  "arena": {
+    "type": "rectangle",
+    "width": 32.0,
+    "height": 24.0
+  },
+  "start": {
+    "x": 20.003054931349343,
+    "y": 21.533131223269812,
+    "heading": -0.9158613894089824
+  },
+  "goal": {
+    "x": 26.08434530147873,
+    "y": 8.864470478907394,
+    "radius": 1.0
+  },
+  "obstacles": [
+    {
+      "x": 22.189173074141802,
+      "y": 17.448436022428087,
+      "radius": 1.0
+    },
+    {
+      "x": 20.24092852674165,
+      "y": 14.179162071127617,
+      "radius": 1.0
+    },
+    {
+      "x": 24.13387729959661,
+      "y": 14.225323501681334,
+      "radius": 1.0
+    },
+    {
+      "x": 16.31330591578954,
+      "y": 20.331605912780866,
+      "radius": 1.0
+    },
+    {
+      "x": 25.071742392335825,
+      "y": 17.597548867829797,
+      "radius": 1.0
+    }
+  ],
+  "meta": {
+    "preset": "detour",
+    "generator": "env.maps.generator",
+    "generator_version": 1,
+    "config": {
+      "seed": 7,
+      "difficulty": 3,
+      "arena_shape": "rectangle",
+      "width": 32.0,
+      "height": 24.0,
+      "obstacle_count": 5,
+      "min_clearance": 0.4,
+      "start_goal_distance": [
+        14.0,
+        24.0
+      ],
+      "initial_heading": null,
+      "detour_factor": 1.25,
+      "goal_angle_deg": null,
+      "max_attempts": 250
+    },
+    "validation": {
+      "metrics": {
+        "arena_area": 768.0,
+        "arena_bbox": [
+          0.0,
+          0.0,
+          32.0,
+          24.0
+        ],
+        "arena_vertices": 4,
+        "obstacle_count": 5,
+        "straight_distance": 14.052653045655747,
+        "straight_blocked": true,
+        "min_start_clearance": 1.4668687767301876,
+        "path_length": 19.094722215136407,
+        "detour_factor": 1.3587983815653495,
+        "free_space_fraction": 0.632420091324201,
+        "grid_resolution": 0.35
+      },
+      "attempts": 1
+    }
+  }
+}

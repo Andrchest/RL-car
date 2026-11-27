@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Robotaxi simulator</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <h1>Robotaxi simulator</h1>
+  <div class="topbar-right">
+    <span id="conn" class="badge badge-off">disconnected</span>
+    <label class="inline">
+      Reward
+      <select id="reward-mode">
+        <option value="stage1">stage 1 — dense</option>
+        <option value="stage2">stage 2 — crazy taxi</option>
+      </select>
+    </label>
+  </div>
+</header>
+
+<main>
+  <section class="viewport">
+    <canvas id="view" width="960" height="720"></canvas>
+    <div id="overlay-msg" class="overlay-msg hidden"></div>
+  </section>
+
+  <aside class="sidebar">
+    <div class="panel">
+      <h2>Simulation</h2>
+      <div class="row">
+        <button id="btn-start">Start</button>
+        <button id="btn-pause">Pause</button>
+        <button id="btn-step">Step</button>
+        <button id="btn-reset">Reset</button>
+        <button id="btn-ppo-l4">▶ Play L4 agent replay</button>
+      </div>
+      <div class="row">
+        <label class="inline">Speed
+          <select id="time-scale">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+        </label>
+        <span class="hint">W/S forward · brake → reverse · A/D steer · R reset · Space pause</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Map</h2>
+      <div class="row">
+        <label class="inline">Level
+          <select id="level"></select>
+        </label>
+        <label class="inline">Seed
+          <input id="seed" type="number" min="0" step="1" value="0" />
+        </label>
+      </div>
+      <div class="row">
+        <button id="btn-generate">Generate</button>
+        <button id="btn-random">Random seed</button>
+      </div>
+      <div class="row">
+        <label class="inline">Example
+          <select id="example"><option value="">—</option></select>
+        </label>
+        <button id="btn-load-example">Load</button>
+      </div>
+      <div class="row">
+        <button id="btn-save-map">Save map JSON</button>
+        <label class="button-like">Load map JSON
+          <input id="file-map" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+      <p id="map-info" class="hint">—</p>
+    </div>
+
+    <div class="panel">
+      <h2>Display</h2>
+      <div class="row wrap">
+        <label class="inline"><input id="opt-lidar" type="checkbox" checked /> LiDAR</label>
+        <label class="inline"><input id="opt-trail" type="checkbox" checked /> Trail</label>
+        <label class="inline"><input id="opt-velocity" type="checkbox" checked /> Velocity</label>
+        <label class="inline"><input id="opt-forces" type="checkbox" /> Tyre forces</label>
+        <label class="inline"><input id="opt-grid" type="checkbox" checked /> Grid</label>
+        <label class="inline"><input id="opt-wheels" type="checkbox" checked /> Wheels</label>
+        <label class="inline"><input id="opt-contacts" type="checkbox" checked /> Contacts</label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Telemetry</h2>
+      <dl id="telemetry" class="telemetry"></dl>
+    </div>
+
+    <div class="panel">
+      <h2>Reward</h2>
+      <canvas id="chart" width="360" height="90"></canvas>
+      <dl id="reward-info" class="telemetry"></dl>
+    </div>
+
+    <div class="panel">
+      <h2>Observation (43)</h2>
+      <canvas id="obs" width="360" height="110"></canvas>
+    </div>
+
+    <div class="panel">
+      <h2>Demo recording</h2>
+      <div class="row">
+        <button id="btn-record">Record</button>
+        <button id="btn-stop-record">Stop</button>
+        <button id="btn-download-record">Download JSON</button>
+      </div>
+      <p id="record-info" class="hint">not recording</p>
+      <label>Replay JSON <input id="file-replay" type="file" accept=".json,application/json" /></label>
+      <button id="btn-clear-replay">Return to manual</button>
+      <p id="replay-info" class="hint">Load a replay, then press Start.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="/static/renderer.js"></script>
+<script src="/static/app.js?v=manual-stream-7"></script>
+</body>
+</html>

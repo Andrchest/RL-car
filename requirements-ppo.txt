@@ -1,0 +1,5 @@
+# PPO training and MLflow hardware telemetry.
+# Install alongside requirements.txt and requirements-mlflow.txt.
+optax>=0.2.8
+psutil>=5.9
+nvidia-ml-py>=12
